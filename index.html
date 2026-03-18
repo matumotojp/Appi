@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NMBクイズ">
+<meta name="theme-color" content="#FAF9F7">
+<title>NMB 営業基礎知識クイズ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23E8875B' rx='22' width='100' height='100'/><text x='50' y='68' text-anchor='middle' font-size='50'>🔧</text></svg>">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:'Noto Sans JP',sans-serif;background:#FAF9F7;color:#2C2C2E;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+body{max-width:430px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes gentleShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.fade-in{animation:fadeUp .35s ease-out both}
+.tap{transition:transform .12s ease;cursor:pointer;border:none;font-family:'Noto Sans JP',sans-serif}
+.tap:active{transform:scale(.98)}
+.screen{padding:0 20px 40px;display:none}
+.screen.active{display:block}
+
+/* Home */
+.header{padding-top:52px;padding-bottom:24px;text-align:center;animation:fadeUp .4s ease-out}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#EDE9E3;border-radius:20px;padding:6px 14px;margin-bottom:12px;font-size:11px;font-weight:600;color:#8E8E93;letter-spacing:.5px}
+.title{font-size:24px;font-weight:700;line-height:1.4}
+.subtitle{font-size:12px;color:#8E8E93;margin-top:6px}
+
+.stats-bar{display:flex;gap:8px;margin-bottom:18px}
+.stat-card{flex:1;padding:12px 4px;text-align:center;background:#fff;border-radius:18px;border:1px solid #F0EFED;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.stat-val{font-size:18px;font-weight:700}
+.stat-val.accent{color:#E8875B}
+.stat-label{font-size:10px;color:#C7C7CC;margin-top:2px}
+
+.random-btn{width:100%;padding:16px 18px;margin-bottom:14px;background:linear-gradient(135deg,#FFF6F0,#FFEDE3);border:1px solid #F5DFD0;border-radius:22px;display:flex;align-items:center;gap:14px;text-align:left}
+.random-icon{width:46px;height:46px;border-radius:16px;background:#E8875B18;display:flex;align-items:center;justify-content:center;font-size:22px}
+.random-title{font-size:14px;font-weight:700;color:#C4623A}
+.random-sub{font-size:11px;color:#C4623A99;margin-top:2px}
+
+.cat-list{display:flex;flex-direction:column;gap:8px}
+.cat-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:#fff;border:1px solid #F0EFED;border-radius:20px;text-align:left;color:#2C2C2E;box-shadow:0 1px 3px rgba(0,0,0,.02)}
+.cat-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.cat-name{font-size:13px;font-weight:600}
+.cat-desc{font-size:11px;color:#8E8E93;margin-top:2px}
+.cat-stat{text-align:right;flex-shrink:0}
+.cat-score{font-size:13px;font-weight:700;border-radius:10px;padding:3px 10px;display:inline-block}
+.cat-attempts{font-size:10px;color:#C7C7CC;margin-top:2px}
+.cat-new{font-size:11px;color:#C7C7CC;background:#F5F4F2;border-radius:10px;padding:4px 10px}
+
+/* Quiz */
+.quiz-top{padding-top:16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.quit-btn{background:#F2F1EF;color:#8E8E93;font-size:13px;padding:8px 14px;border-radius:14px;font-weight:500}
+.score-display{font-size:13px;font-weight:600;color:#8E8E93}
+.streak-badge{color:#E8875B;margin-left:6px}
+.progress-track{height:6px;background:#ECEAE6;border-radius:8px;margin-bottom:22px;overflow:hidden}
+.progress-fill{height:100%;border-radius:8px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.q-tag{display:inline-block;font-size:11px;font-weight:600;border-radius:12px;padding:5px 12px;margin-bottom:12px}
+.q-text{font-size:16px;font-weight:600;line-height:1.75;margin-bottom:22px}
+.choices{display:flex;flex-direction:column;gap:9px}
+.choice{display:flex;align-items:flex-start;gap:12px;width:100%;padding:13px 15px;background:#fff;border:1.5px solid #F0EFED;border-radius:18px;text-align:left;color:#2C2C2E;font-size:14px;line-height:1.6;font-family:‘Noto Sans JP’,sans-serif}
+.choice-label{width:26px;height:26px;border-radius:10px;background:#F2F1EF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;color:#8E8E93;margin-top:1px}
+.choice.correct{background:#EEF9F2;border-color:#6BC5A0;color:#2D8A5E;animation:pop .3s ease}
+.choice.correct .choice-label{background:#6BC5A0;color:#fff}
+.choice.wrong{background:#FFF1EF;border-color:#EF7B8B;color:#C44D5E;animation:gentleShake .3s ease}
+.choice.wrong .choice-label{background:#EF7B8B;color:#fff}
+.choice.dimmed{background:#FAFAF8;color:#C7C7CC;border-color:#F0EFED}
+
+.explanation{margin-top:16px;padding:14px 16px;background:#fff;border-radius:18px;border:1px solid #F0EFED}
+.explanation.ok{border-left:4px solid #6BC5A0}
+.explanation.ng{border-left:4px solid #EF7B8B}
+.explanation h4{font-size:11px;font-weight:600;color:#C7C7CC;margin-bottom:6px;letter-spacing:.3px}
+.explanation p{font-size:13px;line-height:1.8;color:#8E8E93}
+
+.next-btn{width:100%;margin-top:18px;padding:15px;border:none;border-radius:18px;color:#fff;font-size:15px;font-weight:600;font-family:‘Noto Sans JP’,sans-serif}
+
+/* Result */
+.result-header{padding-top:52px;text-align:center;animation:fadeUp .5s ease-out}
+.donut{width:130px;height:130px;border-radius:50%;margin:0 auto 24px;display:flex;align-items:center;justify-content:center;position:relative}
+.donut-inner{width:108px;height:108px;border-radius:50%;background:#FAF9F7;display:flex;flex-direction:column;align-items:center;justify-content:center;position:absolute}
+.donut-score{font-size:34px;font-weight:700}
+.donut-total{font-size:12px;color:#C7C7CC}
+.result-msg{font-size:20px;font-weight:700;margin-bottom:6px}
+.result-rate{font-size:13px;color:#8E8E93}
+.review-title{font-size:12px;font-weight:600;color:#C7C7CC;margin-bottom:10px}
+.review-item{padding:11px 14px;background:#fff;border-radius:16px;margin-bottom:6px;border:1px solid #F0EFED}
+.review-item.ok{border-left:4px solid #6BC5A0}
+.review-item.ng{border-left:4px solid #EF7B8B}
+.review-q{font-size:13px;line-height:1.6}
+.review-ans{font-size:11px;color:#6BC5A0;margin-top:5px;padding-left:22px}
+.actions{margin-top:22px;display:flex;gap:10px}
+.actions button{flex:1;padding:14px;border-radius:18px;font-size:14px;font-weight:600;font-family:‘Noto Sans JP’,sans-serif}
+.btn-primary{border:none;color:#fff}
+.btn-secondary{background:#fff;border:1px solid #F0EFED;color:#2C2C2E}
+</style>
+
+</head>
+<body>
+
+<div id="home" class="screen active">
+  <div class="header">
+    <div class="badge"><span>🔧</span> NMB SPLICE SLEEVE</div>
+    <h1 class="title">営業基礎知識クイズ</h1>
+    <p class="subtitle" id="totalCount"></p>
+  </div>
+  <div class="stats-bar" id="statsBar" style="display:none"></div>
+  <button class="tap random-btn" onclick="startRandom()">
+    <div class="random-icon">🎲</div>
+    <div><div class="random-title">ランダム10問チャレンジ</div><div class="random-sub">全章からシャッフル出題</div></div>
+  </button>
+  <div class="cat-list" id="catList"></div>
+</div>
+
+<div id="quiz" class="screen">
+  <div class="quiz-top">
+    <button class="tap quit-btn" onclick="goHome()">✕ やめる</button>
+    <div class="score-display" id="scoreDisplay"></div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  <div id="quizContent"></div>
+</div>
+
+<div id="result" class="screen">
+  <div class="result-header">
+    <div class="donut" id="donut"><div class="donut-inner"><div class="donut-score" id="finalScore"></div><div class="donut-total" id="finalTotal"></div></div></div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-rate" id="resultRate"></div>
+  </div>
+  <div style="margin-top:24px;text-align:left">
+    <div class="review-title">回答の振り返り</div>
+    <div id="reviewList"></div>
+  </div>
+  <div class="actions" id="resultActions"></div>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────
+const CATS=[
+{id:"ch1",name:"製品の基本と公的評価",icon:"📘",desc:"第1章",color:"#5B8DEF"},
+{id:"ch2",name:"継手性能の等級",icon:"📐",desc:"第2章",color:"#E8875B"},
+{id:"ch3",name:"設計上の基本ルール",icon:"📏",desc:"第3章",color:"#6BC5A0"},
+{id:"ch4",name:"グラウト施工の要点",icon:"🧪",desc:"第4章",color:"#C47ED0"},
+{id:"ch5",name:"施工管理試験",icon:"🔬",desc:"第5章",color:"#E0A458"},
+{id:"ch6",name:"検査と打設",icon:"🏗️",desc:"第6章",color:"#5BBCD6"},
+{id:"ch7",name:"施工体制・受講証",icon:"🎓",desc:"第7章",color:"#EF7B8B"},
+{id:"ch8",name:"納期・道具・見積",icon:"📦",desc:"第8章",color:"#8B9DC3"},
+{id:"ch9",name:"固定ボルト・品質三本柱",icon:"🔩",desc:"第9章",color:"#A0C878"},
+];
+
+const QS={
+ch1:[
+{q:"スプライススリーブの正式な分類名称はどれか？",c:["モルタル充填式機械式継手","溶接式圧着継手","ネジ節鉄筋カプラー","圧接式スリーブ継手"],a:0,e:"スプライススリーブ（スリムスリーブ）は「モルタル充填式機械式継手」に分類されます。"},
+{q:"SSモルタル（SSM）の特徴として正しいものは？",c:["プレミックスで現場では水量のみ管理","現場でセメントと骨材を配合する","エポキシ樹脂を主成分とする","水を使わず化学反応で硬化する"],a:0,e:"SSモルタルはプレミックス材のため、現場で管理するのは水量だけです。大阪工場から出荷されます。"},
+{q:"「埋込長さ」の管理方法として正しいものは？",c:["マーキングで管理（全数必須）","超音波測定で管理する","目視で概算する","X線検査で管理する"],a:0,e:"スリーブは筒状で中が見えないため、鉄筋にマーキングし外側の印で確認します。全数必須です。"},
+{q:"スリムスリーブの品質を顧客に説明する最大の根拠は？",c:["日本建築センター（BCJ）の評定","ISO認証","JIS規格適合","国交省の型式認定"],a:0,e:"BCJ（日本建築センター）で評定を受けた継手であることが品質説明の最大の根拠です。"},
+{q:"20℃環境でのSSモルタルの圧縮強度発現目安は？",c:["材齢7日で70N/mm²","材齢3日で50N/mm²","材齢14日で70N/mm²","材齢28日で50N/mm²"],a:0,e:"20℃平均では材齢7日で70N/mm²に到達。冬場は材齢28日を管理基準とします。"},
+{q:"スリーブ表面の錆を指摘された時の正しい説明は？",c:["ショットブラスト加工の鉄粉酸化で断面に影響なし","製造不良なので交換対応","現場で防錆塗装する","腐食進行中なので早期施工が必要"],a:0,e:"ショットブラスト加工時の微細な鉄粉が酸化しただけで断面には影響しません。"},
+{q:"固定ボルトの配置角度と主な目的は？",c:["45°方向、位置決め・仮固定用","90°方向、継手強度向上","0°方向、グラウト注入補助","60°方向、防水処理用"],a:0,e:"45°方向に配置され、スリーブの位置決め・仮固定が目的。継手性能には影響しません。"},
+{q:"SSモルタルの可使時間は練り混ぜ後何分か？",c:["40分","20分","60分","90分"],a:0,e:"可使時間は40分です。40分以内で硬くなった場合は再撹拌可、超過は廃棄です。"},
+{q:"フロー試験が規格内なら何が担保されるか？",c:["圧縮強度70N/mm²","圧縮強度50N/mm²","引張強度70N/mm²","曲げ強度70N/mm²"],a:0,e:"フロー値が規格内であれば圧縮強度70N/mm²が担保されます。"},
+{q:"現場での圧縮強度試験が原則不要な理由は？",c:["フロー管理で圧縮強度が担保されるため","工場出荷時に試験済みのため","設計上不要とされているため","コスト削減で省略"],a:0,e:"フロー管理のみで足ります。ただし土木案件で役所が関わる場合は供試体採取を求められることも。"},
+],
+ch2:[
+{q:"機械式継手の性能等級で最も高性能なものは？",c:["SA級","A級","B級","S級"],a:0,e:"SA級が最も高性能で、耐震設計が求められる構造物で指定されます。"},
+{q:"SA級がA級より追加で求められる性能は？",c:["高い伸び能力（じん性）","高い圧縮強度","耐火性能","防水性能"],a:0,e:"SA級は強度に加えて高い伸び能力（じん性）が求められます。"},
+{q:"2020年版規格で径違い接合のSA級対応が変わった点は？",c:["測定方法がポンチ間に変更、径違いでもSA級になる場合あり","径違い接合が全面禁止","全ての径違いがSA級として認定","試験不要でSA級自動取得"],a:0,e:"2020年版で伸び率の測定方法がポンチ間に変更され、径違い接合でもSA級になる場合があります。"},
+{q:"土木の継手試験で鉄筋が抜け出した場合、問題ない条件は？",c:["規格引張強さ or 降伏点の1.35倍以上","抜け出し量5mm以下","母材が先に破断","再試験で3回中2回合格"],a:0,e:"規格引張強さまたは降伏点の1.35倍以上を満たしていれば問題ありません。"},
+{q:"建築の継手試験で求められる破壊モードは？",c:["母材破断","スリーブ破断","グラウト破壊","抜け出しでも可"],a:0,e:"建築はBCJ内規で「母材破断」が条件です。土木と要件が異なります。"},
+{q:"試験していない鉄筋径の説明として正しいものは？",c:["前後の径がSA級なら中間も同等、必要なら確認試験可能","試験なしの径は使用不可","全径で試験済み","設計事務所が判断すべき"],a:0,e:"前後の径がSA級なら中間径も同等と考えますが、確認試験も可能です。"},
+{q:"継手試験体の試験場所は？",c:["弊社でも公的試験所でも可能","弊社のみ","公的試験所のみ","現場で実施が原則"],a:0,e:"弊社試験所でも公的試験所でも実施可能です。"},
+],
+ch3:[
+{q:"スリーブ同士のあき（継手間隔）の要件は？",c:["粗骨材最大寸法×1.25倍以上 かつ25mm以上","鉄筋径×2倍以上","スリーブ外径×1.5倍以上","50mm以上固定"],a:0,e:"粗骨材の最大寸法×1.25倍以上、かつ25mm以上。不足時は千鳥配筋で対応。"},
+{q:"粗骨材25mmの場合、必要なスリーブあきは？",c:["31.25mm以上","25mm以上","50mm以上","37.5mm以上"],a:0,e:"25mm×1.25=31.25mm以上が必要です。"},
+{q:"かぶり厚さの測定起点は？",c:["フープ筋の最外部","スリーブ表面","固定ボルトの先端","鉄筋の中心"],a:0,e:"スリーブ表面からではなく、フープ筋の最外部から測定します。"},
+{q:"スリーブ箇所のフープ筋について見積段階で伝えるべきことは？",c:["スリーブ外径に合ったフープ筋を別途用意する必要がある","既存のフープ筋で対応可","フープ筋は不要になる","弊社から支給する"],a:0,e:"スリーブ外径は鉄筋より大きいため、専用のフープ筋が必要です。"},
+{q:"鉄筋の突きつけ間隔の許容範囲は？",c:["0〜30mm","10〜50mm","5〜20mm","0〜10mm"],a:0,e:"0～30mmで、ドン付け（0mm）も問題ありません。"},
+{q:"スリーブの傾斜使用で水平仕様の許容範囲は？",c:["0〜45°","0〜30°","0〜60°","0〜90°"],a:0,e:"0～45°まで。下側に注入口を配置する必要があります。"},
+],
+ch4:[
+{q:"SSモルタルの練り混ぜで禁止されていることは？",c:["小分け練り","2袋練り","上水道水の使用","金属製缶の使用"],a:0,e:"小分け練りは禁止。残材の重量・水量の計量が困難なためです。"},
+{q:"ミキサーで使用不可の羽根の材質は？",c:["アルミ製","ステンレス製","鉄製","樹脂製"],a:0,e:"アルミ製はグラウトと反応し膨張の恐れがあるため不可です。"},
+{q:"練り混ぜ缶の材質でNGなのは？",c:["プラスチック製","金属製","ステンレス製","鉄製"],a:0,e:"プラスチック製は割れて流出リスクがあるためNG。金属製を使用します。"},
+{q:"雨天でのグラウト施工は？",c:["可能。比重が水より重く注入時に水を押し出す","不可","可能だが強度半減","監理者の許可が必要"],a:0,e:"可能です。ただし練り混ぜ時に雨水が入らないよう養生が必要です。"},
+{q:"冬季施工で防凍剤は使用できるか？",c:["不可。グラウト性状が変わるため","使用可能","メーカー指定品のみ可","0℃以下のみ使用可"],a:0,e:"防凍剤は不可。継手部の温度を上げる養生で対応します。"},
+{q:"注入方向の制限は？",c:["45°まで許容、真横は不可","全方向可能","下から上のみ","30°以内のみ"],a:0,e:"実験で60°まで確認済みですが余裕を見て45°まで。真横は空気溜まりのリスクで不可。"},
+{q:"S16Uの注入に簡易注入器が不適切な理由は？",c:["容量不足で2度打ち→空気巻き込みリスク","圧力でスリーブ破損","注入口サイズ不一致","S16Uは注入不要"],a:0,e:"簡易注入器では容量不足で2度打ちになるため電動ポンプを使用します。"},
+{q:"通常期のグラウト養生の最低日数は？",c:["1日","3日","7日","養生不要"],a:0,e:"通常期は最低1日。冬場は2日程度。"},
+],
+ch5:[
+{q:"施工管理試験を実施するタイミングは？",c:["施工日ごとの最初の1バッチ目","毎回の練り混ぜごと","1週間に1回","打設直前"],a:0,e:"施工日ごとの最初の1バッチ目で実施。5袋練っても5回は不要です。"},
+{q:"同日中にロットナンバーが変わった場合は？",c:["その時点で再度試験を実施","追加試験不要","翌日にまとめて試験","前ロットの結果を流用"],a:0,e:"ロットが変わった時点で再度試験を実施する必要があります。"},
+{q:"施工管理試験の方法は？",c:["J14ロートとフロー試験のどちらか一方でOK","両方必要","フロー試験のみ","J14のみ"],a:0,e:"どちらか一方で規格内であれば合格です。"},
+{q:"フロー試験後の材料の取り扱いは？",c:["缶に戻して再撹拌すれば使用可能","全量廃棄","そのまま注入可","水を足して再利用"],a:0,e:"再撹拌すれば使用可能。ただし表面が固まり始めたものは廃棄です。"},
+{q:"フロー値が大きすぎる場合の調整は？",c:["水量を減らす","水量を増やす","混和剤を追加","セメントを追加"],a:0,e:"大きい→水量を減らす、小さい→水量を増やす。水温での調整も有効です。"},
+{q:"練り上がり温度の施工しやすい目安は？",c:["10〜35℃","5〜45℃","20〜30℃","15〜25℃"],a:0,e:"規格上は5～45℃ですが施工目安は10～35℃。水温は40℃以下推奨。"},
+{q:"ロットナンバー表示の現在の形式は？",c:["8桁の西暦表示のみ","4桁表示","アルファベット+数字","QRコード"],a:0,e:"現在は8桁の西暦表示のみ。4桁表示は廃止済みです。"},
+],
+ch6:[
+{q:"打設前の3検査に含まれないものは？",c:["鉄筋の引張試験","ノロ侵入の目視確認","注入口・排出口の全数確認","ブロワーによる貫通検査"],a:0,e:"3検査は①ノロ目視確認②注入口・排出口全数確認③ブロワー貫通検査です。"},
+{q:"グラウト注入後、打設まで28日待つ必要は？",c:["不要。冬場でなければ1日程度で可能","必要。28日養生必須","14日間は最低必要","7日間が標準"],a:0,e:"28日は安全側基準。冬場でなければ1日程度で30N/mm²に達し打設可能です。"},
+{q:"注入口付近まで先行打設が禁止される理由は？",c:["ノロ侵入＋マーキング隠れで確認不能","打設圧でスリーブ変形","グラウトとコンクリートが混合","振動でスリーブ脱落"],a:0,e:"シール材からノロが侵入し、マーキングが隠れて確認不能になります。"},
+{q:"打設を止めるべき位置の基準は？",c:["マーキングが目視できる位置","スリーブ中央","注入口の50mm下","特に基準なし"],a:0,e:"マーキングが目視できる位置で止めます。埋込長さ確認に不可欠です。"},
+],
+ch7:[
+{q:"継手施工責任者の管理3項目に含まれないものは？",c:["コンクリートの配合設計","埋込長さの確保","グラウトの品質管理","密実な充填の確認"],a:0,e:"3項目は①埋込長さ②グラウト品質③密実な充填。コンクリート配合は含まれません。"},
+{q:"受講証の有効範囲は？",c:["発行対象の現場のみ有効","全国どの現場でも有効","同一元請なら全て有効","有効期限1年で全現場対応"],a:0,e:"原則として発行対象の現場のみ有効です。"},
+{q:"同一工事で工区変更時の受講証は？",c:["元請と作業者が同じなら再取得不要","工区ごとに再取得必要","元請のみ同じなら不要","自動的に全工区適用"],a:0,e:"元請と作業者が同じであれば再取得不要です。"},
+],
+ch8:[
+{q:"SSモルタルの納期目安は？",c:["1週間程度","翌日配送可能","2〜3日","2週間以上"],a:0,e:"大阪工場出荷で1週間程度のリードタイムが必要。翌日納入は不可です。"},
+{q:"施工道具の最低構成に含まれないものは？",c:["電動ポンプ","施工キット","練り混ぜミキサー","簡易注入器"],a:0,e:"最低構成は施工キット・ミキサー・簡易注入器・マーキング治具。電動ポンプはオプション。"},
+{q:"電動ポンプと簡易注入器の使い分けは？",c:["1日20〜30本程度なら簡易注入器","常に電動ポンプ推奨","10本以上は必ず電動","簡易注入器は非推奨"],a:0,e:"20～30本程度なら簡易注入器が取り回しやすく、電動はロス量も増えます。"},
+],
+ch9:[
+{q:"固定ボルトの締付が必須な理由は？",c:["緩むとスリーブ回転・マーキングズレ・グラウト悪影響","継手強度に直接影響","法律で義務","緩むとスリーブ落下"],a:0,e:"緩むとスリーブが回転・移動し、マーキングのズレやグラウトへの悪影響が生じます。"},
+{q:"杭施工でM10固定ボルトの管理トルクは？",c:["約40N·m","約20N·m","約78N·m","約100N·m"],a:0,e:"M10は約40N·m、M12は約78N·m。杭以外はトルク管理不要です。"},
+{q:"杭現場で市販ボルトが使えない理由は？",c:["強度不足。8.8以上のハイテンボルトが必要","サイズ不一致","防錆未処理","ネジ山規格相違"],a:0,e:"市販ボルトは強度不足。8.8以上の強度区分が必要です。"},
+{q:"固定ボルトの取り外しタイミングは？",c:["注入翌日以降","注入直後","打設後","取り外し不可"],a:0,e:"注入翌日以降。注入前に外すとグラウト漏れやスリーブの動きにつながります。"},
+{q:"ボルトによる鉄筋の偏芯・傾斜は問題か？",c:["問題なし。重要なのは埋込長さ","大問題。強度半減","5°以内なら許容","ボルトを外して解消すべき"],a:0,e:"継手性能で重要なのは埋込長さであり、偏芯・傾斜は問題ありません。"},
+{q:"「継手品質の三本柱」は？",c:["埋込長さ・グラウト品質・密実な充填","材料強度・施工速度・コスト管理","鉄筋径・スリーブ寸法・ボルト強度","温度・湿度・圧力管理"],a:0,e:"①埋込長さ（マーキング）②グラウト品質（フロー試験70N/mm²）③密実な充填（排出口確認）が三本柱です。"},
+]
+};
+
+// ─── STATE ───────────────────────────────────────────────────
+let state={
+  screen:"home",cat:null,qIdx:0,selected:null,answered:false,
+  score:0,answers:[],streak:0,bestStreak:0,
+  totalAns:0,totalOk:0,catStats:{},shuffled:[]
+};
+
+const allQCount=Object.values(QS).flat().length;
+
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function shuffleQ(qs){
+  return shuffle(qs).map(q=>{
+    const idx=q.c.map((_,i)=>i);
+    const si=shuffle(idx);
+    return{...q,c:si.map(i=>q.c[i]),a:si.indexOf(q.a)};
+  });
+}
+
+// ─── RENDER ──────────────────────────────────────────────────
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderHome(){
+  document.getElementById('totalCount').textContent=`ハンドブック全9章 · ${allQCount}問収録`;
+
+  // Stats
+  const sb=document.getElementById('statsBar');
+  if(state.totalAns>0){
+    const rate=Math.round(state.totalOk/state.totalAns*100);
+    sb.style.display='flex';
+    sb.innerHTML=[
+      {l:"正答率",v:rate+"%",a:true},{l:"総回答",v:state.totalAns},{l:"連続",v:state.streak},{l:"最高",v:state.bestStreak}
+    ].map(s=>`<div class="stat-card"><div class="stat-val${s.a?' accent':''}">${s.v}</div><div class="stat-label">${s.l}</div></div>`).join('');
+  }else sb.style.display='none';
+
+  // Categories
+  const cl=document.getElementById('catList');
+  cl.innerHTML=CATS.map((c,i)=>{
+    const st=state.catStats[c.id];
+    const qc=QS[c.id]?.length||0;
+    const statHtml=st?
+      `<div class="cat-score" style="color:${c.color};background:${c.color}10">${st.best}/${st.total}</div><div class="cat-attempts">${st.att}回</div>`:
+      `<div class="cat-new">未挑戦</div>`;
+    return`<button class="tap cat-btn" onclick="startCat('${c.id}')" style="animation:slideUp .3s ease-out ${.025*i}s both">
+      <div class="cat-icon" style="background:${c.color}10">${c.icon}</div>
+      <div style="flex:1;min-width:0"><div class="cat-name">${c.name}</div><div class="cat-desc">${c.desc} · ${qc}問</div></div>
+      <div class="cat-stat">${statHtml}</div>
+    </button>`;
+  }).join('');
+}
+
+function renderQuiz(){
+  const q=state.shuffled[state.qIdx];
+  const cat=CATS.find(c=>c.id===state.cat);
+  const color=cat?.color||"#E8875B";
+  const total=state.shuffled.length;
+  const done=state.qIdx+(state.answered?1:0);
+
+  document.getElementById('scoreDisplay').innerHTML=
+    `${state.score}/${done}`+(state.streak>=3?`<span class="streak-badge">🔥${state.streak}</span>`:'');
+  
+  const pf=document.getElementById('progressFill');
+  pf.style.width=(done/total*100)+'%';
+  pf.style.background=`linear-gradient(90deg,${color},${color}99)`;
+
+  const catLabel=state.cat!=='all'&&cat?` · ${cat.name}`:'';
+  
+  let choicesHtml=q.c.map((ch,idx)=>{
+    let cls='choice tap',lbl=String.fromCharCode(65+idx),lcls='choice-label';
+    if(state.answered){
+      if(idx===q.a){cls+=' correct';lbl='✓';}
+      else if(idx===state.selected){cls+=' wrong';lbl='✕';}
+      else cls+=' dimmed';
+    }
+    return`<button class="${cls}" onclick="answer(${idx})" style="animation:slideUp .25s ease-out ${idx*.04}s both">
+      <span class="${lcls}">${lbl}</span><span style="flex:1;padding-top:1px">${ch}</span>
+    </button>`;
+  }).join('');
+
+  let expHtml='';
+  if(state.answered){
+    const ok=state.selected===q.a;
+    expHtml=`<div class="explanation fade-in ${ok?'ok':'ng'}"><h4>解説</h4><p>${q.e}</p></div>
+    <button class="tap next-btn fade-in" onclick="nextQ()" style="background:${color};box-shadow:0 4px 12px ${color}33">
+      ${state.qIdx+1>=total?'結果を見る':'次の問題 →'}
+    </button>`;
+  }
+
+  document.getElementById('quizContent').innerHTML=`
+    <div class="q-tag" style="color:${color};background:${color}10">Q${state.qIdx+1}/${total}${catLabel}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="choices">${choicesHtml}</div>
+    ${expHtml}
+  `;
+}
+
+function renderResult(){
+  const total=state.shuffled.length;
+  const rate=Math.round(state.score/total*100);
+  const color=rate>=80?'#6BC5A0':rate>=50?'#E0A458':'#EF7B8B';
+  const cat=CATS.find(c=>c.id===state.cat);
+  const btnColor=cat?.color||'#E8875B';
+
+  document.getElementById('donut').style.background=`conic-gradient(${color} ${(state.score/total)*360}deg, #ECEAE6 0deg)`;
+  document.getElementById('finalScore').textContent=state.score;
+  document.getElementById('finalTotal').textContent='/ '+total;
+  document.getElementById('resultMsg').textContent=
+    state.score===total?'完璧！ 🎉':rate>=80?'素晴らしい！ 💪':rate>=50?'もう少し！ 📝':'復習しよう 📖';
+  document.getElementById('resultRate').textContent='正答率 '+rate+'%';
+
+  document.getElementById('reviewList').innerHTML=state.answers.map((a,i)=>{
+    const q=state.shuffled[i];
+    const qText=q.q.length>50?q.q.slice(0,50)+'…':q.q;
+    const mark=a.ok?'✓':'✕';
+    const mc=a.ok?'#6BC5A0':'#EF7B8B';
+    const correctAns=!a.ok?`<div class="review-ans">正解: ${q.c[q.a]}</div>`:'';
+    return`<div class="review-item ${a.ok?'ok':'ng'}" style="animation:slideUp .25s ease-out ${i*.03}s both">
+      <div class="review-q" style="color:${a.ok?'#2C2C2E':'#8E8E93'}"><span style="color:${mc};font-weight:600;margin-right:8px">${mark}</span>${qText}</div>${correctAns}
+    </div>`;
+  }).join('');
+
+  document.getElementById('resultActions').innerHTML=`
+    <button class="tap actions btn-primary" onclick="retry()" style="background:${btnColor};box-shadow:0 4px 12px ${btnColor}33">もう一度</button>
+    <button class="tap actions btn-secondary" onclick="goHome()">ホームへ</button>
+  `;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────
+function startCat(id){
+  state.cat=id;
+  state.shuffled=shuffleQ(QS[id]);
+  resetQuiz();
+  show('quiz');
+  renderQuiz();
+}
+
+function startRandom(){
+  state.cat='all';
+  state.shuffled=shuffleQ(shuffle(Object.values(QS).flat()).slice(0,10));
+  resetQuiz();
+  show('quiz');
+  renderQuiz();
+}
+
+function resetQuiz(){
+  state.qIdx=0;state.selected=null;state.answered=false;state.score=0;state.answers=[];
+}
+
+function answer(idx){
+  if(state.answered)return;
+  state.selected=idx;
+  state.answered=true;
+  const ok=idx===state.shuffled[state.qIdx].a;
+  if(ok){state.score++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);}
+  else state.streak=0;
+  state.totalAns++;
+  if(ok)state.totalOk++;
+  state.answers.push({idx:state.qIdx,sel:idx,ok});
+  renderQuiz();
+}
+
+function nextQ(){
+  if(state.qIdx+1>=state.shuffled.length){
+    if(state.cat!=='all'){
+      const prev=state.catStats[state.cat]||{best:0,att:0,total:0};
+      state.catStats[state.cat]={best:Math.max(prev.best,state.score),att:prev.att+1,total:state.shuffled.length};
+    }
+    show('result');
+    renderResult();
+  }else{
+    state.qIdx++;state.selected=null;state.answered=false;
+    renderQuiz();
+  }
+}
+
+function retry(){
+  if(state.cat==='all')startRandom();
+  else startCat(state.cat);
+}
+
+function goHome(){
+  show('home');
+  renderHome();
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+renderHome();
+</script>
+
+</body>
+</html>
